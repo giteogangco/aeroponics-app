@@ -284,7 +284,7 @@ function logLine(msg){const el=document.getElementById('log');const d=document.c
   while(el.children.length>40) el.removeChild(el.lastChild);}
 function setConn(ok,txt){document.getElementById('conn').className=ok?'ok':'';document.getElementById('connTxt').textContent=txt;}
 function bluetoothOn(){
-  if(!confirm('Turn on Bluetooth?\n\nAlexa pauses while Bluetooth is on (not enough memory for both). If no phone connects within 3 minutes, the board restarts and Alexa comes back.')) return;
+  if(!confirm('Turn on Bluetooth?\n\nWhile Bluetooth is on, this app shows the board OFFLINE and Alexa pauses (not enough memory for all three). Control it from your phone instead. When no phone has been connected for 3 minutes, the board restarts and the app + Alexa come back.')) return;
   send('bluetooth_on');
 }
 function send(cmd){ if(!client||!client.connected){logLine('Not connected — not sent: '+cmd);return;} client.publish(T.cmd,cmd); logLine('→ sent: '+cmd); }
@@ -505,7 +505,7 @@ function onStatusMsg(txt){
   } else if(txt.trim()==='online'){ setDevice('online'); logLine('ESP32 online');
   } else if(txt.trim()==='offline'){ setDevice('offline'); logLine('ESP32 went OFFLINE'); showAlert('ESP32 is offline — check its power and WiFi');
   } else if(txt.trim()==='bluetooth_on'){ logLine('Bluetooth ON — connect to "Aeroponics" (PIN 246810)');
-    alert('Bluetooth is ON.\n\nIn Serial Bluetooth Terminal or nRF Connect, connect to "Aeroponics" (PIN 246810) and type: help\n\nConnect within 3 minutes, or the board restarts to turn Alexa back on.');
+    alert('Bluetooth is ON.\n\nIn Serial Bluetooth Terminal or nRF Connect, connect to "Aeroponics" (PIN 246810) and type: help\n\nThe app will show the board offline until Bluetooth ends (3 minutes with no phone connected).');
   } else { logLine('status: '+txt); }
 }
 function connect(){

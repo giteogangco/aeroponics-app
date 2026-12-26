@@ -1,7 +1,7 @@
 // Service worker — PWA install + offline app shell.
 // Pages are network-first so an update shows on the first open; the cache is
 // only the offline fallback. Static assets (icons, manifest) stay cache-first.
-const CACHE = 'aero-v7';
+const CACHE = 'aero-v8';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
