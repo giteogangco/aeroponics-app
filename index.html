@@ -122,6 +122,7 @@
   <div class="btns">
     <button class="action" onclick="send(st.light?'light_off':'light_on')"><span class="ico">💡</span><span id="lightBtnTxt">Light on/off</span></button>
     <button class="action" onclick="send('mist')"><span class="ico">🚿</span><span id="mistBtnTxt">Mist now</span></button>
+    <button class="action" onclick="bluetoothOn()"><span class="ico">📶</span><span>Bluetooth on</span></button>
   </div>
 
   <div class="section-title">Grow light schedule</div>
@@ -282,6 +283,10 @@ function logLine(msg){const el=document.getElementById('log');const d=document.c
   d.textContent=`[${new Date().toLocaleTimeString()}] ${msg}`;el.prepend(d);
   while(el.children.length>40) el.removeChild(el.lastChild);}
 function setConn(ok,txt){document.getElementById('conn').className=ok?'ok':'';document.getElementById('connTxt').textContent=txt;}
+function bluetoothOn(){
+  if(!confirm('Turn on Bluetooth?\n\nAlexa pauses while Bluetooth is on (not enough memory for both). If no phone connects within 3 minutes, the board restarts and Alexa comes back.')) return;
+  send('bluetooth_on');
+}
 function send(cmd){ if(!client||!client.connected){logLine('Not connected — not sent: '+cmd);return;} client.publish(T.cmd,cmd); logLine('→ sent: '+cmd); }
 let st={sys_on:false,auto_light:false,auto_mist:false,light:false};
 // turning the schedule off keeps the light in its current state (manual mode)
@@ -499,6 +504,8 @@ function onStatusMsg(txt){
     logLine('plant list loaded'); syncPlant(lastReading&&lastReading.plant);
   } else if(txt.trim()==='online'){ setDevice('online'); logLine('ESP32 online');
   } else if(txt.trim()==='offline'){ setDevice('offline'); logLine('ESP32 went OFFLINE'); showAlert('ESP32 is offline — check its power and WiFi');
+  } else if(txt.trim()==='bluetooth_on'){ logLine('Bluetooth ON — connect to "Aeroponics" (PIN 246810)');
+    alert('Bluetooth is ON.\n\nIn Serial Bluetooth Terminal or nRF Connect, connect to "Aeroponics" (PIN 246810) and type: help\n\nConnect within 3 minutes, or the board restarts to turn Alexa back on.');
   } else { logLine('status: '+txt); }
 }
 function connect(){
