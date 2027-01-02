@@ -123,6 +123,7 @@
     <button class="action" onclick="send(st.light?'light_off':'light_on')"><span class="ico">💡</span><span id="lightBtnTxt">Light on/off</span></button>
     <button class="action" onclick="send('mist')"><span class="ico">🚿</span><span id="mistBtnTxt">Mist now</span></button>
     <button class="action" onclick="bluetoothOn()"><span class="ico">📶</span><span>Bluetooth on</span></button>
+    <button class="action" onclick="changeWifi()"><span class="ico">🛜</span><span>Change WiFi</span></button>
   </div>
 
   <div class="section-title">Grow light schedule</div>
@@ -286,6 +287,16 @@ function setConn(ok,txt){document.getElementById('conn').className=ok?'ok':'';do
 function bluetoothOn(){
   if(!confirm('Turn on Bluetooth?\n\nWhile Bluetooth is on, this app shows the board OFFLINE and Alexa pauses (not enough memory for all three). Control it from your phone instead. When no phone has been connected for 3 minutes, the board restarts and the app + Alexa come back.')) return;
   send('bluetooth_on');
+}
+function changeWifi(){
+  if(!client||!client.connected){alert('App is not connected to the board.');return;}
+  const ssid=(prompt('New WiFi name (2.4 GHz only, exact spelling):',lastReading&&lastReading.ssid||'')||'').trim();
+  if(!ssid) return;
+  if(ssid.includes(',')){alert('WiFi names with a comma are not supported.');return;}
+  const pass=prompt('Password for "'+ssid+'":');
+  if(pass===null) return;
+  if(!confirm('Move the board to "'+ssid+'"?\n\nIt goes offline for about 30 s. If the name or password is wrong, it returns to the current WiFi by itself.')) return;
+  client.publish(T.cmd,'wifi:'+ssid+','+pass); logLine('→ sent: change WiFi to '+ssid);
 }
 function send(cmd){ if(!client||!client.connected){logLine('Not connected — not sent: '+cmd);return;} client.publish(T.cmd,cmd); logLine('→ sent: '+cmd); }
 let st={sys_on:false,auto_light:false,auto_mist:false,light:false};
@@ -506,6 +517,9 @@ function onStatusMsg(txt){
   } else if(txt.trim()==='offline'){ setDevice('offline'); logLine('ESP32 went OFFLINE'); showAlert('ESP32 is offline — check its power and WiFi');
   } else if(txt.trim()==='bluetooth_on'){ logLine('Bluetooth ON — connect to "Aeroponics" (PIN 246810)');
     alert('Bluetooth is ON.\n\nIn Serial Bluetooth Terminal or nRF Connect, connect to "Aeroponics" (PIN 246810) and type: help\n\nThe app will show the board offline until Bluetooth ends (3 minutes with no phone connected).');
+  } else if(txt.startsWith('wifi_trying:')){ logLine('Board is joining WiFi "'+txt.slice(12)+'"…');
+  } else if(txt.startsWith('wifi_ok:')){ logLine('✅ Board now on WiFi "'+txt.slice(8)+'"'); alert('WiFi changed: board is now on "'+txt.slice(8)+'".');
+  } else if(txt.startsWith('wifi_failed:')){ logLine('❌ Could not join "'+txt.slice(12)+'" — back on the old WiFi'); alert('Could not join "'+txt.slice(12)+'". Check the name/password (2.4 GHz only). The board went back to its old WiFi.');
   } else { logLine('status: '+txt); }
 }
 function connect(){
