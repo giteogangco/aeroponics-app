@@ -97,6 +97,7 @@
     <div><div class="name">Live status</div><div class="sub" id="liveSub">Plant: — · updated —</div></div>
     <div style="text-align:right">
       <span id="devBadge" class="pill">ESP32 —</span>
+      <span id="wifiBadge" class="pill" style="display:none"></span>
       <span id="mistBadge" class="pill">Mist idle</span>
       <span id="lightBadge" class="pill">Light —</span>
     </div>
@@ -472,6 +473,9 @@ function setDevice(state){
 }
 function onSensors(j){
   lastSeen=Date.now(); setDevice('online');
+  if(j.ssid){const wb=document.getElementById('wifiBadge'),r=j.rssi||-100;
+    wb.textContent='🛜 '+j.ssid+' '+(r>-60?'▂▄▆█':r>-70?'▂▄▆':r>-80?'▂▄':'▂');
+    wb.title='Signal '+r+' dBm'; wb.className='pill '+(r>-80?'ok':'alert'); wb.style.display='';}
   const set=(id,v)=>document.getElementById(id).textContent=v;
   set('ph',(j.pH!=null)?Number(j.pH).toFixed(2):'—'); set('tds',(j.tds_ppm!=null)?j.tds_ppm:'—');
   set('temp',(j.temp_c!=null)?Number(j.temp_c).toFixed(1):'—'); set('hum',(j.humidity!=null)?j.humidity:'—');
